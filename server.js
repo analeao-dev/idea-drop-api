@@ -3,11 +3,15 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import ideaRouter from './routes/ideaRoute.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import connectDB from './infra/db.js';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 8000;
+
+// Connect to MongoDB
+connectDB();
 
 // Middleware
 app.use(cors());
