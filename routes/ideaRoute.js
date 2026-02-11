@@ -8,7 +8,10 @@ const router = express.Router();
 router.get('/', (req, res) => {
 	const ideas = [{ id: 1, tile: 'Idea 1', description: 'sadas' }];
 
-	return res.json(ideas);
+	res.status(400);
+	throw new Error('This is an error');
+
+	res.json(ideas);
 });
 
 // @route         POST /api/ideas
