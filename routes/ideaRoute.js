@@ -1,17 +1,43 @@
 import express from 'express';
+import Idea from '../models/idea.js';
+import mongoose from 'mongoose';
 
 const router = express.Router();
 
 // @route         GET /api/ideas
 // @description   Get all ideas
 // @acess         Public
-router.get('/', (req, res) => {
-	const ideas = [{ id: 1, tile: 'Idea 1', description: 'sadas' }];
+router.get('/', async (req, res, next) => {
+	try {
+		const ideas = await Idea.find();
+		res.json(ideas);
+	} catch (error) {
+		console.error(error);
+		next(error);
+	}
+});
 
-	res.status(400);
-	throw new Error('This is an error');
+// @route         GET /api/ideas
+// @description   Get idea
+// @acess         Public
+router.get('/:id', async (req, res, next) => {
+	try {
+		const { id } = req.params;
+		if (!mongoose.Types.ObjectId.isValid(id)) {
+			res.status(404);
+			throw new Error('Idea Not Found');
+		}
 
-	res.json(ideas);
+		const idea = await Idea.findById(req.params.id);
+		if (!idea) {
+			res.status(404);
+			throw new Error('Idea Not Found');
+		}
+		res.json(idea);
+	} catch (error) {
+		console.error(error);
+		next(error);
+	}
 });
 
 // @route         POST /api/ideas
