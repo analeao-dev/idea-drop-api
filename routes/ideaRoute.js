@@ -43,9 +43,36 @@ router.get('/:id', async (req, res, next) => {
 // @route         POST /api/ideas
 // @description   Create new idea
 // @acess         Private
-router.post('/', (req, res) => {
-	const { title } = req.body;
-	res.send(title);
+router.post('/', async (req, res) => {
+	try {
+		const { title, summary, description, tags } = req.body;
+
+		if (!title?.trim() || !summary?.trim() || !description?.trim()) {
+			res.status(400);
+			throw new Error('Title,summary and description are required');
+		}
+
+		const newIdea = new Idea({
+			title,
+			summary,
+			description,
+			tags:
+				typeof tags === 'string'
+					? tags
+							.split(',')
+							.map((tag) => tag.trim())
+							.filter(Boolean)
+					: Array.isArray(tags)
+						? tags
+						: [],
+		});
+
+		const savedIdea = await newIdea.save();
+		res.status(201).json(savedIdea);
+	} catch (err) {
+		console.error(err);
+		next(err);
+	}
 });
 
 export default router;
