@@ -28,7 +28,7 @@ router.get('/:id', async (req, res, next) => {
 			throw new Error('Idea Not Found');
 		}
 
-		const idea = await Idea.findById(req.params.id);
+		const idea = await Idea.findById(id);
 		if (!idea) {
 			res.status(404);
 			throw new Error('Idea Not Found');
@@ -69,6 +69,32 @@ router.post('/', async (req, res) => {
 
 		const savedIdea = await newIdea.save();
 		res.status(201).json(savedIdea);
+	} catch (err) {
+		console.error(err);
+		next(err);
+	}
+});
+
+// @route         DELETE /api/ideas
+// @description   Delete idea
+// @acess         Private
+router.delete('/:id', async (req, res) => {
+	try {
+		const { id } = req.params;
+
+		if (!mongoose.Types.ObjectId.isValid(id)) {
+			res.status(404);
+			throw new Error('Idea Not Found');
+		}
+
+		const idea = await Idea.findByIdAndDelete(id);
+
+		if (!id) {
+			res.status(404);
+			throw new Error('Idea Not Found');
+		}
+
+		res.json({ message: 'Idea deleted successfully' });
 	} catch (err) {
 		console.error(err);
 		next(err);
