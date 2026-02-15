@@ -75,7 +75,7 @@ router.post('/', async (req, res) => {
 	}
 });
 
-// @route         DELETE /api/ideas
+// @route         DELETE /api/ideas/:id
 // @description   Delete idea
 // @acess         Private
 router.delete('/:id', async (req, res) => {
@@ -95,6 +95,48 @@ router.delete('/:id', async (req, res) => {
 		}
 
 		res.json({ message: 'Idea deleted successfully' });
+	} catch (err) {
+		console.error(err);
+		next(err);
+	}
+});
+
+// @route         PUT /api/ideas/:id
+// @description   Update idea
+// @acess         Private
+router.put('/:id', async (req, res, next) => {
+	try {
+		const { id } = req.params;
+
+		if (!mongoose.Types.ObjectId.isValid(id)) {
+			res.status(404);
+			throw new Error('Idea Not Found');
+		}
+
+		const { title, summary, description, tags } = req.body;
+
+		if (!title?.trim() || !summary?.trim() || !description?.trim()) {
+			res.status(400);
+			throw new Error('Title,summary and description are required');
+		}
+
+		const updatedIdea = await Idea.findByIdAndUpdate(
+			id,
+			{
+				title,
+				summary,
+				description,
+				tags: Array.isArray(tags) ? tags : tags.split(',').map((t) => t.trim()),
+			},
+			{ new: true, runValidators: true },
+		);
+
+		if (!updatedIdea) {
+			res.status(404);
+			throw new Error('Idea Not Found');
+		}
+
+		res.json(updatedIdea);
 	} catch (err) {
 		console.error(err);
 		next(err);
