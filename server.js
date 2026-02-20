@@ -16,7 +16,8 @@ const PORT = process.env.PORT || 8000;
 connectDB();
 
 // Middleware
-app.use(cors());
+const allowOrigins = ['http://localhost:3000'];
+app.use(cors({ origin: allowOrigins, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
